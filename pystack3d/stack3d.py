@@ -345,7 +345,7 @@ class Stack3d:
                     results.get()
 
                 plot(process_step, output_dirname, input_dirname, kwargs)
-                gc.collect()  # libère les figures fermées (objets Tk) avant le prochain fork
+                gc.collect()  # free closed figures (Tk objects) before the next fork
 
             # 'history' parameter updating and saving
             if serial and self.fname_toml:
