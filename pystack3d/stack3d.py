@@ -4,6 +4,7 @@ The class has 'project_dir' attribute which is the path to the directory where t
 data is stored and 'params' attribute which is a dictionary of processing
 parameters
 """
+import gc
 import os
 import shutil
 import sys
@@ -11,6 +12,7 @@ import time
 import warnings
 from importlib import import_module
 from pathlib import Path
+from queue import Empty
 from threading import Thread
 from multiprocessing import Pool, Queue
 
@@ -338,11 +340,12 @@ class Stack3d:
                               initializer=worker_init) as pool:
                         results = pool.starmap_async(step_wrapper, args)
                         if show_pbar:
-                            pbar_update(*pbar_args)
+                            pbar_update(*pbar_args, results=results)
                         results.wait()
                     results.get()
 
                 plot(process_step, output_dirname, input_dirname, kwargs)
+                gc.collect()  # free closed figures (Tk objects) before the next fork
 
             # 'history' parameter updating and saving
             if serial and self.fname_toml:
@@ -495,7 +498,7 @@ def plot_stats_xy(input_dirname, output_dirname, skip_factors=(10, 10, 10)):
         plt.close(fig)
 
 
-def pbar_update(queue_incr, nslices, overlay=0, nproc=1):
+def pbar_update(queue_incr, nslices, overlay=0, nproc=1, results=None):
     """ Progress bar """
     overlays = (nproc - 1) * overlay
     ntot = nslices + overlays
@@ -506,7 +509,13 @@ def pbar_update(queue_incr, nslices, overlay=0, nproc=1):
     finished = 0
     t0 = time.time()
     while finished < nproc:
-        val = queue_incr.get()
+        try:
+            val = queue_incr.get(timeout=1)
+        except Empty:
+            # a failed worker never sends 'finished'
+            if results is not None and results.ready() and not results.successful():
+                break
+            continue
         if val == 'finished':
             finished += 1
         else:
