@@ -1,7 +1,9 @@
 """
 utilities functions related to multiprocessing
 """
+import traceback
 from importlib import import_module
+from threading import BrokenBarrierError
 from multiprocessing import Barrier
 from multiprocessing.sharedctypes import Array
 import numpy as np
@@ -64,7 +66,14 @@ def step_wrapper(process_step, kwargs):
 
     module = import_module(f"pystack3d.{process_step}")
     func = getattr(module, process_step)
-    return func(**kwargs)
+    try:
+        return func(**kwargs)
+    except BrokenBarrierError:
+        raise  # another worker has failed first
+    except Exception:
+        traceback.print_exc()
+        BARRIER.abort()  # release the workers waiting at the barrier
+        raise
 
 
 def initialize_args(process_step, params, nproc, shape):
