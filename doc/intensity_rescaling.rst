@@ -44,6 +44,18 @@ A positive integer value is associated to the number of slices/frames to conside
 
     The related plotting associated with **intensity_rescaling_area** corresponds to the gray levels means in the selected area (**means.png**) and the calculated rescaling factors (**factors.png**)
 
+.. note::
+
+    In some cases, slight relative variations of the gray level between slices can be due to variations of the beam current. For stacks acquired with **Fibics** (Atlas), the information about the beam current is written in the metadata of each tif file and a dedicated process named **intensity_rescaling_current** can then be called. It requires no parameter, but the (empty) section has to be present in the .toml file.
+
+    ::
+
+        [intensity_rescaling_current]
+
+    The beam currents are read in the Fibics metadata of each ``.tif`` file (an error is raised if they are not available). The coefficient linking the gray level to the current is evaluated from the two consecutive slices showing the largest current jump (the mean gray levels of these two slices are compared). Each slice is then shifted by this coefficient multiplied by the difference between its current and the minimum current of the stack. If the current is constant, the images are left unchanged.
+
+    The related plotting associated with **intensity_rescaling_current** corresponds to the currents (**currents.png**) and the applied gray level shifts (**deltas.png**).
+
 
 
 Plotting
