@@ -46,7 +46,7 @@ A positive integer value is associated to the number of slices/frames to conside
 
 .. note::
 
-    For stacks acquired with **Fibics** (Atlas), slight relative variations of the gray level between slices can be due to variations of the beam current. In that case, a dedicated process named **intensity_rescaling_current** can be called. It requires no parameter, but the (empty) section has to be present in the .toml file.
+    In some cases, slight relative variations of the gray level between slices can be due to variations of the beam current. For stacks acquired with **Fibics** (Atlas), the information about the beam current is written in the metadata of each tif file and a dedicated process named **intensity_rescaling_current** can then be called. It requires no parameter, but the (empty) section has to be present in the .toml file.
 
     ::
 
