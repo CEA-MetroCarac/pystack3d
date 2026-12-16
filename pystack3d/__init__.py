@@ -1,3 +1,3 @@
 from .stack3d import Stack3d, ASSETS
 
-VERSION = "2026.3"
+VERSION = "2026.4"
