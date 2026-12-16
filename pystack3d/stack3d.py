@@ -91,23 +91,23 @@ class Stack3d:
             return
 
         elif str(input_name).endswith('.toml'):
-            self.fname_toml = input_name
+            self.fname_toml = Path(input_name)
             with open(self.fname_toml, 'rb') as fid:
                 self.params = load(fid)
 
-                if "project_dir" in params:
+                if "project_dir" in self.params:
                     self.project_dir = Path(self.params["project_dir"])
 
                 # Deprecated parameters
-                elif "dirname" in params:
+                elif "dirname" in self.params:
                     warnings.warn(MSG_DEPRECATED.format("dirname"), DeprecationWarning)
                     self.project_dir = Path(self.params["dirname"])
-                elif "input_dirname" in params:
+                elif "input_dirname" in self.params:
                     warnings.warn(MSG_DEPRECATED.format("input_dirname"), DeprecationWarning)
                     self.project_dir = Path(self.params["input_dirname"])
 
                 else:
-                    self.project_dir = Path(self.fname_toml).parent
+                    self.project_dir = self.fname_toml.parent
 
         elif input_name is None or os.path.isdir(input_name):
             input_name = input_name or os.getcwd()
