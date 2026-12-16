@@ -8,6 +8,7 @@ process_steps = [
     "bkg_removal",
     "intensity_rescaling",
     #"intensity_rescaling_area",
+    #"intensity_rescaling_current",  # requires Fibics metadata
     "registration_calculation", "registration_transformation",
     "destriping",
     "resampling",
@@ -38,6 +39,8 @@ filter_size = -1
 #threshold_min = 0
 #threshold_max = 99999
 #factors_range = [0.8, 1.2]
+
+#[intensity_rescaling_current]
 
 [destriping]
 #maxit = 200

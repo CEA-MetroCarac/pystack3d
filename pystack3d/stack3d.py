@@ -26,6 +26,7 @@ from pystack3d.utils_multiprocessing import worker_init, step_wrapper, initializ
 
 PROCESS_STEPS = ['cropping', 'bkg_removal',
                  'intensity_rescaling', 'intensity_rescaling_area',
+                 'intensity_rescaling_current',
                  'registration_calculation', 'registration_transformation',
                  'destriping', 'resampling', 'cropping_final']
 CMAP = plt.get_cmap("tab10")
