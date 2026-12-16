@@ -13,7 +13,7 @@ import warnings
 from importlib import import_module
 from pathlib import Path
 from queue import Empty
-from threading import Thread
+from threading import Event, Thread
 from multiprocessing import Pool, Queue
 
 import numpy as np
@@ -323,10 +323,15 @@ class Stack3d:
 
                     worker_init(*worker_args)
 
+                    stop = Event()  # to release the progress bar if the step fails
                     if show_pbar:
-                        Thread(target=pbar_update, args=pbar_args).start()
+                        Thread(target=pbar_update, args=pbar_args,
+                               kwargs={'stop': stop}).start()
 
-                    step_wrapper(process_step, kwargs)
+                    try:
+                        step_wrapper(process_step, kwargs)
+                    finally:
+                        stop.set()
 
                 else:
 
@@ -499,7 +504,7 @@ def plot_stats_xy(input_dirname, output_dirname, skip_factors=(10, 10, 10)):
         plt.close(fig)
 
 
-def pbar_update(queue_incr, nslices, overlay=0, nproc=1, results=None):
+def pbar_update(queue_incr, nslices, overlay=0, nproc=1, results=None, stop=None):
     """ Progress bar """
     overlays = (nproc - 1) * overlay
     ntot = nslices + overlays
@@ -515,6 +520,8 @@ def pbar_update(queue_incr, nslices, overlay=0, nproc=1, results=None):
         except Empty:
             # a failed worker never sends 'finished'
             if results is not None and results.ready() and not results.successful():
+                break
+            if stop is not None and stop.is_set():
                 break
             continue
         if val == 'finished':
